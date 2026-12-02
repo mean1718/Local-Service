@@ -26,7 +26,7 @@ export default function BottomNav() {
   const items = [
     { label: "Home", to: "/", icon: "home" },
     { label: "Services", to: "/services", icon: "services" },
-    { label: "Post", to: "/post-service", icon: "post" },
+    ...(user?.role === "provider" ? [{ label: "Post", to: "/post-service", icon: "post" }] : []),
     { label: "Report", to: "/report", icon: "report" },
     { label: user ? "Account" : "Log in", to: user ? "/profile" : "/login", icon: "user" }
   ];

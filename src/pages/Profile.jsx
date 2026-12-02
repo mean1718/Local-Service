@@ -94,26 +94,28 @@ export default function Profile({ services = [], onDeleteService }) {
         <div className="rounded-2xl bg-white py-3 shadow-md ring-1 ring-zinc-100"><p className="text-xl font-bold">{saved.length}</p><p className="text-xs text-zinc-500">Saved</p></div>
       </section>
 
-      <section className="mt-6">
-        <div className="flex items-center justify-between">
-          <h3 className="text-base font-semibold">My services ({mine.length})</h3>
-          <Link to="/post-service" className="text-xs font-semibold text-accent">+ Post new</Link>
-        </div>
-        <div className="mt-3 grid gap-4 sm:grid-cols-2">
-          {mine.length === 0 ? (
-            <div className="rounded-2xl bg-white p-5 text-sm text-zinc-500 shadow-md">You have not posted a service yet.</div>
-          ) : (
-            mine.map((s) => (
-              <div key={s.id}>
-                <ServiceCard {...s} />
-                <button type="button" onClick={() => { if (window.confirm("Delete this service?")) onDeleteService?.(s.id); }} className="mt-2 w-full rounded-2xl border border-red-200 bg-white py-2 text-xs font-semibold text-red-500 hover:bg-red-50">
-                  Delete service
-                </button>
-              </div>
-            ))
-          )}
-        </div>
-      </section>
+      {user.role === "provider" && (
+        <section className="mt-6">
+          <div className="flex items-center justify-between">
+            <h3 className="text-base font-semibold">My services ({mine.length})</h3>
+            <Link to="/post-service" className="text-xs font-semibold text-accent">+ Post new</Link>
+          </div>
+          <div className="mt-3 grid gap-4 sm:grid-cols-2">
+            {mine.length === 0 ? (
+              <div className="rounded-2xl bg-white p-5 text-sm text-zinc-500 shadow-md">You have not posted a service yet.</div>
+            ) : (
+              mine.map((s) => (
+                <div key={s.id}>
+                  <ServiceCard {...s} />
+                  <button type="button" onClick={() => { if (window.confirm("Delete this service?")) onDeleteService?.(s.id); }} className="mt-2 w-full rounded-2xl border border-red-200 bg-white py-2 text-xs font-semibold text-red-500 hover:bg-red-50">
+                    Delete service
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+        </section>
+      )}
 
       <section className="mt-6">
         <h3 className="text-base font-semibold">Saved services ({saved.length})</h3>

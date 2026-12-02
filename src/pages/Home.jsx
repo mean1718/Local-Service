@@ -222,7 +222,7 @@ function Home({ services = [], currentLocation }) {
         <p className="mt-1 text-sm">Connecting customers with trusted local providers across Cambodia.</p>
         <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-white">
           <Link to="/services">Services</Link>
-          <Link to="/post-service">Post a service</Link>
+          {user?.role === "provider" && <Link to="/post-service">Post a service</Link>}
           <Link to="/report">Report a problem</Link>
           <Link to="/register">Join us</Link>
         </div>

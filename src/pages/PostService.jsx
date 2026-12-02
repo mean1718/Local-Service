@@ -31,6 +31,10 @@ export default function PostService({ onAddService }) {
 
   const submit = (e) => {
     e.preventDefault();
+    if (user?.role !== "provider") {
+      navigate("/profile", { replace: true });
+      return;
+    }
     const next = {};
     if (!form.title.trim()) next.title = "Title is required";
     if (!form.category) next.category = "Choose a category";

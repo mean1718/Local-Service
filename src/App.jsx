@@ -67,7 +67,7 @@ function App() {
               <Route path="/" element={<Home services={services} currentLocation={currentLocation} />} />
               <Route path="/services" element={<Services services={services} currentLocation={currentLocation} />} />
               <Route path="/services/:id" element={<ServiceDetail services={services} />} />
-              <Route path="/post-service" element={<ProtectedRoute><PostService onAddService={addService} /></ProtectedRoute>} />
+              <Route path="/post-service" element={<ProtectedRoute allowedRoles={["provider"]}><PostService onAddService={addService} /></ProtectedRoute>} />
               <Route path="/report" element={<ReportIssue />} />
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
