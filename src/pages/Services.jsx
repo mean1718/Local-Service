@@ -1,7 +1,3 @@
-// Instruction: Render a list of all services using ServiceCard.
-// Instruction: Add filters for price, rating, and category.
-// Instruction: Support live search and location filter from SearchBar.
-
 
 import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
@@ -9,93 +5,216 @@ import SearchBar from "../components/SearchBar";
 import ServiceCard from "../components/ServiceCard";
 
 // Services page: filters + search + list of service cards.
-export default function Services({ services = [], currentLocation }) {
+export default function Services({
+  services = [],
+  currentLocation = "",
+}) {
   const location = useLocation();
+
+  // Read incoming search/category state from Home page navigation.
+  const navigationState = location.state || {};
+
   // Search/filter state
-  const [serviceQuery, setServiceQuery] = useState("");
-  const [locationQuery, setLocationQuery] = useState("");
-  const [categoryFilter, setCategoryFilter] = useState("");
+  const [serviceQuery, setServiceQuery] = useState(
+    navigationState.service || ""
+  );
+
+  const [locationQuery, setLocationQuery] = useState(
+    navigationState.location || ""
+  );
+
+  const [categoryFilter, setCategoryFilter] = useState(
+    navigationState.category || ""
+  );
+
   const [priceFilter, setPriceFilter] = useState("");
   const [ratingFilter, setRatingFilter] = useState("");
+
   // UI controls
   const [showFilters, setShowFilters] = useState(true);
   const [sortMode, setSortMode] = useState("rating");
   const [showAllLocations, setShowAllLocations] = useState(false);
   const [loading, setLoading] = useState(true);
 
+  // Reset loading when the services list changes.
   useEffect(() => {
-    // Read incoming search/category state from Home page navigation.
-    const state = location.state || {};
-    if (state.service) setServiceQuery(state.service);
-    if (state.location) setLocationQuery(state.location);
-    if (state.category) setCategoryFilter(state.category);
-  }, [location.state]);
+    const timer = setTimeout(() => {
+      setLoading(false);
+    }, 450);
 
-  // Decide which location filter to use (current location vs. "all").
+    return () => clearTimeout(timer);
+  }, [services]);
+
+  // Decide which location filter to use.
   const effectiveLocationQuery = useMemo(() => {
     if (showAllLocations) return "";
-    if (locationQuery) return locationQuery;
-    if (serviceQuery.trim()) return "";
+
+    if (locationQuery.trim()) {
+      return locationQuery.trim();
+    }
+
+    if (serviceQuery.trim()) {
+      return "";
+    }
+
     return currentLocation || "";
-  }, [locationQuery, serviceQuery, currentLocation, showAllLocations]);
+  }, [
+    locationQuery,
+    serviceQuery,
+    currentLocation,
+    showAllLocations,
+  ]);
 
-  // Build category dropdown dynamically from services list.
-  const categoryOptions = Array.from(
-    new Set(
-      services
-        .map((s) => s.category)
-        .filter((value) => typeof value === "string" && value.trim() !== "")
-        .map((value) => value.trim())
-    )
-  );
+  // Build category dropdown dynamically from services.
+  const categoryOptions = useMemo(() => {
+    const categories = services
+      .map((service) => service.category)
+      .filter(
+        (value) =>
+          typeof value === "string" &&
+          value.trim() !== ""
+      )
+      .map((value) => value.trim());
 
-  if (categoryFilter && !categoryOptions.includes(categoryFilter)) {
-    categoryOptions.unshift(categoryFilter);
-  }
+    const uniqueCategories = [...new Set(categories)];
 
-  // Apply all filters + sort.
-  const filteredServices = services.filter(s => {
-    const matchesService = s.name.toLowerCase().includes(serviceQuery.toLowerCase());
-    const matchesLocation =
-      effectiveLocationQuery === "" || s.location === effectiveLocationQuery;
-    const matchesCategory = categoryFilter === "" || s.category === categoryFilter;
-    const matchesPrice = priceFilter === "" || s.price <= parseFloat(priceFilter);
-    const matchesRating = ratingFilter === "" || s.rating >= parseFloat(ratingFilter);
+    if (
+      categoryFilter &&
+      !uniqueCategories.includes(categoryFilter)
+    ) {
+      uniqueCategories.unshift(categoryFilter);
+    }
 
-    return matchesService && matchesLocation && matchesCategory && matchesPrice && matchesRating;
-  }).sort((a, b) => {
-    if (sortMode === "price") return a.price - b.price;
-    if (sortMode === "rating") return b.rating - a.rating;
-    return 0;
-  });
+    return uniqueCategories;
+  }, [services, categoryFilter]);
 
-  useEffect(() => {
-    // Short loading delay for skeleton animation.
-    const timer = setTimeout(() => setLoading(false), 450);
-    return () => clearTimeout(timer);
-  }, []);
+  // Apply all filters and sorting.
+  const filteredServices = useMemo(() => {
+    const query = serviceQuery.trim().toLowerCase();
+    const locationQueryLower =
+      effectiveLocationQuery.trim().toLowerCase();
+
+    return services
+      .filter((service) => {
+        const serviceName = (
+          service.name || ""
+        ).toLowerCase();
+
+        const serviceLocation = (
+          service.location || ""
+        ).toLowerCase();
+
+        const serviceCategory = (
+          service.category || ""
+        ).toLowerCase();
+
+        const matchesService =
+          query === "" || serviceName.includes(query);
+
+        const matchesLocation =
+          locationQueryLower === "" ||
+          serviceLocation.includes(locationQueryLower);
+
+        const matchesCategory =
+          categoryFilter === "" ||
+          serviceCategory === categoryFilter.toLowerCase();
+
+        const servicePrice = Number(service.price);
+        const serviceRating = Number(service.rating);
+
+        const maxPrice = Number(priceFilter);
+        const minRating = Number(ratingFilter);
+
+        const matchesPrice =
+          priceFilter === "" ||
+          (
+            Number.isFinite(servicePrice) &&
+            servicePrice <= maxPrice
+          );
+
+        const matchesRating =
+          ratingFilter === "" ||
+          (
+            Number.isFinite(serviceRating) &&
+            serviceRating >= minRating
+          );
+
+        return (
+          matchesService &&
+          matchesLocation &&
+          matchesCategory &&
+          matchesPrice &&
+          matchesRating
+        );
+      })
+      .sort((a, b) => {
+        if (sortMode === "price") {
+          return Number(a.price || 0) -
+            Number(b.price || 0);
+        }
+
+        if (sortMode === "rating") {
+          return Number(b.rating || 0) -
+            Number(a.rating || 0);
+        }
+
+        return 0;
+      });
+  }, [
+    services,
+    serviceQuery,
+    effectiveLocationQuery,
+    categoryFilter,
+    priceFilter,
+    ratingFilter,
+    sortMode,
+  ]);
+
+  // Clear all filters.
+  const handleClear = () => {
+    setServiceQuery("");
+    setLocationQuery("");
+    setCategoryFilter("");
+    setPriceFilter("");
+    setRatingFilter("");
+    setShowAllLocations(true);
+  };
 
   return (
-    <main className="mx-auto max-w-md sm:max-w-lg lg:max-w-3xl pb-6">
+    <main className="mx-auto max-w-md pb-6 sm:max-w-lg lg:max-w-3xl">
+      {/* Page heading and actions */}
       <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-xl font-semibold">All Services</h2>
-          <p className="text-sm text-zinc-500">{filteredServices.length} results</p>
+          <h2 className="text-xl font-semibold">
+            All Services
+          </h2>
+
+          <p className="text-sm text-zinc-500">
+            {filteredServices.length} results
+          </p>
         </div>
+
         <div className="flex flex-wrap gap-2">
+          {/* Sort button */}
           <button
             type="button"
             className="rounded-2xl border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold text-zinc-600 shadow-sm hover:border-zinc-300"
-            // Toggle sort mode between rating and price.
-            onClick={() => setSortMode((prev) => (prev === "rating" ? "price" : "rating"))}
+            onClick={() =>
+              setSortMode((previous) =>
+                previous === "rating" ? "price" : "rating"
+              )
+            }
           >
             Sort: {sortMode === "rating" ? "Rating" : "Price"}
           </button>
+
+          {/* Filter toggle */}
           <button
             type="button"
-            className="rounded-2xl bg-zinc-900 px-3 py-2 text-xs font-semibold text-white shadow-lg hover:bg-zinc-800"
-            // Show/hide filters on smaller screens.
-            onClick={() => setShowFilters((prev) => !prev)}
+            className="rounded-2xl bg-zinc-900 px-3 py-2 text-xs font-semibold text-white shadow-sm hover:bg-zinc-800"
+            onClick={() =>
+              setShowFilters((previous) => !previous)
+            }
           >
             {showFilters ? "Hide Filters" : "Show Filters"}
           </button>
@@ -104,110 +223,124 @@ export default function Services({ services = [], currentLocation }) {
 
       {/* Filters */}
       {showFilters && (
-      <div className="mt-4 grid gap-3 rounded-2xl bg-white p-4 shadow-lg sm:grid-cols-2">
-        <label className="text-xs font-semibold text-zinc-600">
-          Category
-          <select
-            value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value)}
-            className="mt-2 w-full rounded-2xl border border-zinc-200 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none"
-          >
-            <option value="">All</option>
-            {categoryOptions.map((category) => (
-              <option key={category} value={category}>
-                {category}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <div className="grid grid-cols-2 gap-3 sm:col-span-2 sm:grid-cols-3">
+        <div className="mt-4 grid gap-3 rounded-2xl bg-white p-4 shadow-lg sm:grid-cols-2">
+          {/* Category filter */}
           <label className="text-xs font-semibold text-zinc-600">
-            Max Price
-            <input
-              type="number"
-              value={priceFilter}
-              onChange={(e) => setPriceFilter(e.target.value)}
-              placeholder="e.g. 20"
+            Category
+
+            <select
+              value={categoryFilter}
+              onChange={(event) =>
+                setCategoryFilter(event.target.value)
+              }
               className="mt-2 w-full rounded-2xl border border-zinc-200 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none"
-            />
+            >
+              <option value="">All Categories</option>
+
+              {categoryOptions.map((category) => (
+                <option key={category} value={category}>
+                  {category}
+                </option>
+              ))}
+            </select>
           </label>
 
-          <label className="text-xs font-semibold text-zinc-600">
-            Min Rating
-            <input
-              type="number"
-              step="0.1"
-              value={ratingFilter}
-              onChange={(e) => setRatingFilter(e.target.value)}
-              placeholder="e.g. 4.0"
-              className="mt-2 w-full rounded-2xl border border-zinc-200 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none"
-            />
-          </label>
+          {/* Price and rating filters */}
+          <div className="grid grid-cols-2 gap-3">
+            <label className="text-xs font-semibold text-zinc-600">
+              Max Price
+
+              <input
+                type="number"
+                min="0"
+                value={priceFilter}
+                onChange={(event) =>
+                  setPriceFilter(event.target.value)
+                }
+                placeholder="e.g. 20"
+                className="mt-2 w-full rounded-2xl border border-zinc-200 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none"
+              />
+            </label>
+
+            <label className="text-xs font-semibold text-zinc-600">
+              Min Rating
+
+              <input
+                type="number"
+                min="0"
+                max="5"
+                step="0.1"
+                value={ratingFilter}
+                onChange={(event) =>
+                  setRatingFilter(event.target.value)
+                }
+                placeholder="e.g. 4.0"
+                className="mt-2 w-full rounded-2xl border border-zinc-200 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none"
+              />
+            </label>
+          </div>
         </div>
-      </div>
       )}
 
-      {/* Search + location filter */}
+      {/* Search and location filter */}
       <SearchBar
         service={serviceQuery}
         setService={setServiceQuery}
         location={effectiveLocationQuery}
         setLocation={(value) => {
-          // When user selects a location manually, turn off "show all".
           setLocationQuery(value);
           setShowAllLocations(false);
         }}
         initialLocation={currentLocation}
         onSearch={() => {
-          // When searching by text, ignore location filter to show all results.
-          if (serviceQuery.trim()) {
-            setLocationQuery("");
-          }
           setShowAllLocations(false);
           setShowFilters(false);
         }}
-        onClear={() => {
-          // Clear filters and show all locations.
-          setServiceQuery("");
-          setLocationQuery(currentLocation || "");
-          setCategoryFilter("");
-          setPriceFilter("");
-          setRatingFilter("");
-          setShowAllLocations(true);
-        }}
+        onClear={handleClear}
       />
 
       {/* Services list */}
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         {loading ? (
-          // Skeleton loading state
-          Array.from({ length: 6 }).map((_, i) => (
+          // Loading skeletons
+          Array.from({ length: 6 }).map((_, index) => (
             <div
-              key={`service-skeleton-${i}`}
-              className="h-52 rounded-2xl bg-white shadow-lg animate-pulse"
+              key={`service-skeleton-${index}`}
+              className="h-52 animate-pulse rounded-2xl bg-white shadow-lg"
             />
           ))
         ) : filteredServices.length > 0 ? (
-          // Render service cards
-          filteredServices.map((s, index) => (
+          // Service cards
+          filteredServices.map((service, index) => (
             <ServiceCard
-              key={s.id}
-              {...s}
-              style={{ animationDelay: `${index * 60}ms` }}
+              key={service.id || index}
+              {...service}
+              style={{
+                animationDelay: `${index * 60}ms`,
+              }}
             />
           ))
         ) : (
-          // Empty state when no results
-          <div className="sm:col-span-2 rounded-2xl bg-white p-6 text-center shadow-lg">
+          // Empty state
+          <div className="rounded-2xl bg-white p-6 text-center shadow-lg sm:col-span-2">
             <img
               src="/empty.svg"
-              alt="No results"
+              alt="No services found"
               className="mx-auto h-32 w-32"
             />
+
             <p className="mt-3 text-sm text-zinc-500">
-              No services found. Try a different search or clear filters.
+              No services found. Try a different search
+              or clear your filters.
             </p>
+
+            <button
+              type="button"
+              onClick={handleClear}
+              className="mt-4 rounded-xl bg-orange-500 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-600"
+            >
+              Clear Filters
+            </button>
           </div>
         )}
       </div>

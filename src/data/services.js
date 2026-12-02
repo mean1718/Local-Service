@@ -1,63 +1,17 @@
-// Instruction: Create an array of service objects.
-// Instruction: Each object should include id, name, category, location, price, rating, and description.
-// Instruction: Replace mock data with API data later.
+// Sample providers (replace with API data later). Phone numbers are sample numbers.
 const services = [
-    {
-        id: 1,
-        name: "Motor Repair - Sokchea",
-        category: "Repair",
-        location: "Phnom Penh",
-        price: 18,
-        rating: 4.6,
-        distance: "1.2 km",
-        description: "Quick motorcycle repair and tune-up at your location.",
-        imageUrl: "/images/service-1.svg"
-    },
-    {
-        id: 2,
-        name: "Tuk Tuk Driver - Dara",
-        category: "Transport",
-        location: "Siem Reap",
-        price: 12,
-        rating: 4.8,
-        distance: "2.4 km",
-        description: "Reliable tuk tuk rides for city tours and daily trips.",
-        imageUrl: "/images/service-2.svg"
-    },
-    {
-        id: 3,
-        name: "Home Cleaning - Chenda",
-        category: "Home",
-        location: "Phnom Penh",
-        price: 20,
-        rating: 4.5,
-        distance: "0.8 km",
-        description: "Professional home cleaning for apartments and houses.",
-        imageUrl: "/images/service-3.svg"
-    },
-    {
-        id: 4,
-        name: "Private Tutor - Vannak",
-        category: "Tutor",
-        location: "Battambang",
-        price: 10,
-        rating: 4.7,
-        distance: "3.6 km",
-        description: "Math and English tutoring for high school students.",
-        imageUrl: "/images/service-4.svg"
-    },
-    {
-        id: 5,
-        name: "Food Delivery - Kimsan",
-        category: "Food",
-        location: "Phnom Penh",
-        price: 5,
-        rating: 4.4,
-        distance: "1.9 km",
-        description: "Fast local food delivery from nearby restaurants.",
-        imageUrl: "/images/service-5.svg"
-    }
-    
+  { providerName: "Sokchea", id: 1, name: "Motor Repair - Sokchea", category: "Repair", location: "Phnom Penh", price: 18, rating: 4.6, distance: "1.2 km", phone: "+855 12 000 101", description: "Quick motorcycle repair and tune-up at your location.", imageUrl: "/images/cat-repair.svg" },
+  { providerName: "Dara", id: 2, name: "Tuk Tuk Driver - Dara", category: "Transport", location: "Siem Reap", price: 12, rating: 4.8, distance: "2.4 km", phone: "+855 12 000 102", description: "Reliable tuk tuk rides for city tours and daily trips.", imageUrl: "/images/cat-transport.svg" },
+  { providerName: "Chenda", id: 3, name: "Home Cleaning - Chenda", category: "Home", location: "Phnom Penh", price: 20, rating: 4.5, distance: "0.8 km", phone: "+855 12 000 103", description: "Professional home cleaning for apartments and houses.", imageUrl: "/images/cat-home.svg" },
+  { providerName: "Vannak", id: 4, name: "Private Tutor - Vannak", category: "Tutor", location: "Battambang", price: 10, rating: 4.7, distance: "3.6 km", phone: "+855 12 000 104", description: "Math and English tutoring for high school students.", imageUrl: "/images/cat-tutor.svg" },
+  { providerName: "Kimsan", id: 5, name: "Food Delivery - Kimsan", category: "Food", location: "Phnom Penh", price: 5, rating: 4.4, distance: "1.9 km", phone: "+855 12 000 105", description: "Fast local food delivery from nearby restaurants.", imageUrl: "/images/cat-food.svg" },
+  { providerName: "Rithy", id: 6, name: "Electrician - Rithy", category: "Repair", location: "Phnom Penh", price: 15, rating: 4.3, distance: "2.1 km", phone: "+855 12 000 106", description: "House wiring, lights, fans and electrical repairs.", imageUrl: "/images/cat-repair.svg" },
+  { providerName: "Samnang", id: 7, name: "Plumber - Samnang", category: "Home", location: "Phnom Penh", price: 14, rating: 4.6, distance: "1.5 km", phone: "+855 12 000 107", description: "Fix leaks, pipes and bathroom problems the same day.", imageUrl: "/images/cat-home.svg" },
+  { providerName: "Sophea", id: 8, name: "Hair and Makeup - Sophea", category: "Beauty", location: "Phnom Penh", price: 25, rating: 4.9, distance: "2.8 km", phone: "+855 12 000 108", description: "Hair styling and makeup for events, at home or in the salon.", imageUrl: "/images/cat-beauty.svg" },
+  { providerName: "Malis", id: 9, name: "English Tutor - Malis", category: "Tutor", location: "Phnom Penh", price: 9, rating: 4.8, distance: "1.1 km", phone: "+855 12 000 109", description: "Speaking and writing lessons for students and adults.", imageUrl: "/images/cat-tutor.svg" },
+  { providerName: "Bunthoeun", id: 10, name: "Aircon Cleaning - Bunthoeun", category: "Home", location: "Kandal", price: 16, rating: 4.2, distance: "4.0 km", phone: "+855 12 000 110", description: "Air conditioner cleaning and gas check for homes and shops.", imageUrl: "/images/cat-home.svg" },
+  { providerName: "Vuthy", id: 11, name: "Motorbike Taxi - Vuthy", category: "Transport", location: "Phnom Penh", price: 3, rating: 4.5, distance: "0.6 km", phone: "+855 12 000 111", description: "Fast and cheap rides around the city.", imageUrl: "/images/cat-transport.svg" },
+  { providerName: "Srey Leak", id: 12, name: "Home Cooking - Srey Leak", category: "Food", location: "Kampot", price: 7, rating: 4.7, distance: "3.2 km", phone: "+855 12 000 112", description: "Fresh Khmer home-cooked meals made to order.", imageUrl: "/images/cat-food.svg" }
 ];
 
 export default services;

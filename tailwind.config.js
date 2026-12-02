@@ -3,8 +3,9 @@ export default {
   content: ["./index.html", "./src/**/*.{js,jsx,ts,tsx}"],
   theme: {
     extend: {
+      fontFamily: { sans: ["\"Plus Jakarta Sans\"", "system-ui", "Segoe UI", "sans-serif"] },
       colors: {
-        accent: "#f59e0b"
+        accent: "#d97706"
       }
     }
   },

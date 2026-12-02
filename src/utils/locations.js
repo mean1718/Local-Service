@@ -1,0 +1,28 @@
+// Cambodian provinces used in the header picker and the Post form.
+export const LOCATIONS = [
+  { value: "Kandal", label: "Kandal (កណ្តាល)" },
+  { value: "Kampot", label: "Kampot (កំពត)" },
+  { value: "Kampong Cham", label: "Kampong Cham (កំពង់ចាម)" },
+  { value: "Kampong Chhnang", label: "Kampong Chhnang (កំពង់ឆ្នាំង)" },
+  { value: "Kampong Thom", label: "Kampong Thom (កំពង់ធំ)" },
+  { value: "Kampong Speu", label: "Kampong Speu (កំពង់ស្ពឺ)" },
+  { value: "Koh Kong", label: "Koh Kong (កោះកុង)" },
+  { value: "Kratie", label: "Kratié (ក្រចេះ)" },
+  { value: "Kep", label: "Kep (កែប)" },
+  { value: "Takeo", label: "Takéo (តាកែវ)" },
+  { value: "Tboung Khmum", label: "Tboung Khmum (ត្បូងឃ្មុំ)" },
+  { value: "Battambang", label: "Battambang (បាត់ដំបង)" },
+  { value: "Banteay Meanchey", label: "Banteay Meanchey (បន្ទាយមានជ័យ)" },
+  { value: "Pailin", label: "Pailin (ប៉ៃលិន)" },
+  { value: "Pursat", label: "Pursat (ពោធិ៍សាត់)" },
+  { value: "Preah Vihear", label: "Preah Vihear (ព្រះវិហារ)" },
+  { value: "Preah Sihanouk", label: "Preah Sihanouk (ព្រះសីហនុ)" },
+  { value: "Prey Veng", label: "Prey Veng (ព្រៃវែង)" },
+  { value: "Phnom Penh", label: "Phnom Penh (ភ្នំពេញ)" },
+  { value: "Mondulkiri", label: "Mondulkiri (មណ្ឌលគិរី)" },
+  { value: "Ratanakiri", label: "Ratanakiri (រតនគិរី)" },
+  { value: "Siem Reap", label: "Siem Reap (សៀមរាប)" },
+  { value: "Stung Treng", label: "Stung Treng (ស្ទឹងត្រែង)" },
+  { value: "Svay Rieng", label: "Svay Rieng (ស្វាយរៀង)" },
+  { value: "Oddar Meanchey", label: "Oddar Meanchey (ឧត្តរមានជ័យ)" }
+];
